@@ -20,7 +20,7 @@ It was built so that teammates with **no coding experience**, on **Mac or Window
 - **Simulated desktop.** A pretend computer screen where a cursor moves and clicks through each step, so you can watch the whole process before doing it yourself.
 - **Mac / Windows switch.** Every step shows the right instructions and screens for your computer.
 - **Personalised demo.** Type in an interviewee's name and the whole demo follows it.
-- **Step tracker.** 14 steps, each with *What to do* and *Behind the scenes* explanations, and Back / Next buttons so you go at your own pace.
+- **Step tracker.** 15 steps, each with *What to do* and *Behind the scenes* explanations, and Back / Next buttons so you go at your own pace.
 - **Real example output.** Previews of an actual finished episode, reels, thumbnail and carousel.
 - **Ask-me-a-question helper.** A small robot that answers common questions from a built-in bank of about 70 answers. It runs entirely in the browser, with no account and no server.
 

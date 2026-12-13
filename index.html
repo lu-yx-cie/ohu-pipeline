@@ -16,7 +16,7 @@
 <meta name="twitter:image" content="https://lu-yx-cie.github.io/ohu-pipeline/og.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
 
-<meta name="claude:search" content="A friendly step-by-step tutorial for the Office Hours: Unplugged editing pipeline. It opens on a simulated Mac or Windows computer: choose your computer, then click Next through 14 steps, from downloading the zip and seeing what is inside it, to installing the five free programs (Node.js, ffmpeg, whisper.cpp, Python with numpy, HyperFrames), the menu, the three chatbot prompts, making and posting. Each step says who does the work (you, the computer or the AI chatbot) and which program runs behind the scenes. Links to the real finished Zuroski YouTube video, thumbnail, reels and carousel on Google Drive, plus a question helper. Built by Lucie Huang.">
+<meta name="claude:search" content="A friendly step-by-step tutorial for the Office Hours: Unplugged editing pipeline. It opens on a simulated Mac or Windows computer: choose your computer, then click Next through 15 steps, from downloading the zip and seeing what is inside it, to installing the five free programs (Node.js, ffmpeg, whisper.cpp, Python with numpy, HyperFrames), the menu, the three chatbot prompts, making, uploading to the team Drive and posting. Each step says who does the work (you, the computer or the AI chatbot) and which program runs behind the scenes. Links to the real finished Zuroski YouTube video, thumbnail, reels and carousel on Google Drive, plus a question helper. Built by Lucie Huang.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -812,15 +812,29 @@ const S = [
     [88, 88, 0, player + chat([me(esc(issue)), bot('Fixed: the reel now starts after the stutter. Paste this episode.json over the old one, then type <b>6</b> in the menu.')], 42, 6, 54, 44) + menuWin(choose(6).slice(-2).concat(['<span class="after">› Remaking Reel 5…</span>']), 42, 54, 54, 36)],
     [90, 92, 0, finder(`OHU-Pipeline → _Archive → ${P()} – old versions`, [row('v', `${P()} Reel 5 FINAL – … (old 2026-12-09 10.42).mp4`, 'new')], 2, 10, 60, 34) + finder(`OHU-Pipeline → ${P()} – ready to post`, [row('v', `${P()} Reel 5 FINAL – ….mp4`, 'new', 'fixed')], 30, 52, 66, 36)]];
   }},
+ {g: 2, title: 'Upload to the team Drive', rail: 'Upload to Drive', who: ['you'], tools: [],
+  todo: () => `<p style="margin:0 0 .4em">In the team Drive (<b>Office Hours: Unplugged EXEC TEAM → Media</b>), drag the files from “${P()} – ready to post” into:</p><ol><li><b>Videos &amp; Audio → Edited footage → ${P()}</b>: the YouTube FINAL video, its title, description and captions files, and the thumbnail. If there’s no “${P()}” folder yet, make one (New → New folder).</li><li><b>Instagram → Reels</b>: every reel with its caption.txt.</li><li><b>Instagram → Carousel Quote Posts</b>: the 7 carousel images.</li><li>Then tidy up: in <b>Videos &amp; Audio → Unedited footage</b>, move the “${P()} … RAW” folder into <b>Old</b>.</li></ol>`,
+  links: [],
+  frames: () => {
+   const ready = (rows) => finder(`OHU-Pipeline → ${P()} – ready to post`, rows, 2, 10, 42, 72);
+   const gd = (path, rows) => win('Google Drive · ' + path.split(' → ').pop(), 48, 10, 49, 56, `<div class="path">${path}</div>${rows.join('')}`);
+   const M = 'EXEC TEAM → Media';
+   return [
+    [0, 0, 4, ready([row('v', `${P()} YouTube FINAL.mp4`, 'src'), row('i', `${P()} thumbnail.jpg`), row('t', 'YouTube title + description.txt'), row('t', `${P()} captions.srt`)]) + gd(`${M} → Videos & Audio → Edited footage → ${P()}`, [row('v', `${P()} YouTube FINAL.mp4`, 'new after tgt')]) + note(48, 70, 49, `No “${P()}” folder in Edited footage yet? Make one first: New → New folder.`)],
+    [0, 0, 4, ready([1, 2, 3, 4, 5].map((n) => row('v', `${P()} Reel ${n} FINAL – ….mp4`, n === 1 ? 'src' : ''))) + gd(`${M} → Instagram → Reels`, [row('v', `${P()} Reel 1 FINAL – ….mp4`, 'new after tgt')]) + note(48, 70, 49, 'Drag all five reels (and their caption.txt files) at once.', 'after')],
+    [0, 0, 4, ready([1, 2, 3, 4, 5, 6, 7].map((n) => row('i', `${P()} carousel ${n}.png`, n === 1 ? 'src' : ''))) + gd(`${M} → Instagram → Carousel Quote Posts`, [row('i', `${P()} carousel 1–7.png`, 'new after tgt')])],
+    [0, 0, 3, gd(`${M} → Videos & Audio → Unedited footage`, [row('f', `${P()} Dec 2 RAW`, 'tgt'), row('f', 'Old'), row('f', 'Zhang July 13 RAW')]) + ctx(70, 30, ['Open with', 'Download', '-', '*Organize ▸ Move', 'Share'], 'after') + note(2, 14, 42, `Last step: the raw footage is done, so move “${P()} … RAW” into <b>Old</b>.`)],
+    [0, 0, 1, gd(`${M} → Videos & Audio → Unedited footage`, [row('f', `${P()} Dec 2 RAW`, 'sel'), row('f', 'Old', 'tgt'), row('f', 'Zhang July 13 RAW')]) + note(2, 14, 42, `Pick <b>Old</b> → Move. Done! “${P()} … RAW” now lives in Old.`, 'after')]];
+  }},
  {g: 2, title: 'Post it', rail: 'Post it', who: ['you'], tools: [],
-  todo: () => `<ul style="margin:0"><li><b>YouTube:</b> the FINAL video, the title and description files, the captions .srt (YouTube’s subtitle file) and the thumbnail.</li><li><b>Instagram:</b> each reel with its caption.txt; the 7 carousel images together as one post.</li><li><b>Team Drive:</b> copy everything to Edited footage → ${P()}.</li></ul><p>That’s the whole episode. See the finished Zuroski files just below.</p>`,
+  todo: () => `<ul style="margin:0"><li><b>YouTube:</b> the FINAL video, the title and description files, the captions .srt (YouTube’s subtitle file) and the thumbnail.</li><li><b>Instagram:</b> each reel with its caption.txt; the 7 carousel images together as one post.</li></ul><p>That’s the whole episode. See the finished Zuroski files just below.</p>`,
   links: [['START HERE, Part D', D.start], ['See the finished files ↓', '#finished']],
   frames: () => [
    [90, 92, 0, win(`${P()} – ready to post`, 4, 9, 92, 80, '<div class="thumbs"><img src="img/thumb.jpg" alt="" style="grid-column:span 2"><img src="img/car1.jpg" alt=""><img src="img/car2.jpg" alt=""><img src="img/car3.jpg" alt=""><img src="img/reel.jpg" alt=""><img src="img/car7.jpg" alt=""><img src="img/reel2.jpg" alt=""></div>')],
    [0, 0, 1, win('YouTube Studio · Upload videos', 10, 10, 80, 76, '<div class="up"><div class="upc">⬆</div><b>Drag and drop video files to upload</b><span class="ytb tgt">SELECT FILES</span></div>') + note(14, 70, 52, `Pick “${P()} YouTube FINAL.mp4”, then add the title, description, captions .srt and thumbnail.`, 'after')],
    [0, 0, 1, win('Instagram · Create new post', 22, 10, 56, 78, '<div class="up"><div class="upc">▣</div><b>Drag photos and videos here</b><span class="igb tgt">Select from computer</span></div>') + note(4, 72, 46, 'For the carousel, select all 7 images at once, in order. Each reel is its own post.', 'after')]]},
 ];
-[['you'], ['you'], ['you', 'pc'], ['pc'], ['you'], ['you'], ['you', 'pc'], ['you'], [['you', 'ai'], 'you'], ['you', 'pc'], [['you', 'ai'], 'you', 'pc'], ['you', 'pc'], ['you', ['you', 'ai'], 'pc'], ['you']].forEach((f, i) => { S[i].who = f; });
+[['you'], ['you'], ['you', 'pc'], ['pc'], ['you'], ['you'], ['you', 'pc'], ['you'], [['you', 'ai'], 'you'], ['you', 'pc'], [['you', 'ai'], 'you', 'pc'], ['you', 'pc'], ['you', ['you', 'ai'], 'pc'], ['you'], ['you']].forEach((f, i) => { S[i].who = f; });
 const GROUPS = ['Once: setting up', 'Every episode', 'Finish'];
 
 /* ===== rendering ===== */
@@ -840,6 +854,7 @@ function moveTo(p, ghost) {
 function ripple(n) { const c = $('#cur'); for (let i = 0; i < n; i++) later(i * 230, () => { c.classList.remove('click'); void c.offsetWidth; c.classList.add('click'); }); }
 // Frames that only open or move things play on by themselves; frames with something to read wait for Continue.
 function isAuto(act, tg) {
+  if ((act === 3 || act === 4) && scr.querySelector('.note')) return false;
   if (act === 3 || act === 4) return true;
   if (act === 0 && tg && !scr.querySelector('.note,.toast,[data-type]')) return true;
   if (scr.querySelector('.note,.toast,.card2,[data-type],.after .term')) return false;
@@ -972,7 +987,7 @@ apM.addEventListener('click', (e) => { const a = e.target.closest('[data-ask]');
 const QA = (c) => [
  // --- the big picture
  {q: 'What does this pipeline do?', k: 'what is this pipeline do overview purpose explain how work whole thing about point summary', s: null,
-  a: `It turns one recorded interview into a full YouTube video, 4 to 6 reels with word-for-word captions, a YouTube thumbnail and a 7-slide Instagram carousel. Free programs on your laptop do the editing; a free chatbot helps plan it. You follow 14 steps on this page; the first 5 are one-time setup.`},
+  a: `It turns one recorded interview into a full YouTube video, 4 to 6 reels with word-for-word captions, a YouTube thumbnail and a 7-slide Instagram carousel. Free programs on your laptop do the editing; a free chatbot helps plan it. You follow 15 steps on this page; the first 5 are one-time setup.`},
  {q: 'Is it free? Does it cost anything?', k: 'free cost money pay paid price subscription buy expensive charge budget', s: null,
   a: `Yes, completely free. Every program it installs is free, and any free chatbot works (free Claude, ChatGPT or Gemini). Paid Claude is optional: it can open the folder itself so you copy less.`},
  {q: 'Do I need to know how to code?', k: 'code coding programming programmer technical experience skills beginner terminal command line', s: null,
@@ -1085,15 +1100,19 @@ const QA = (c) => [
   a: `In “${c.P} – ready to post”, next to the OHU-Pipeline folder. Every file name starts with “${c.P}”.`},
  {q: 'What files do I get?', k: 'files come out output list what get youtube reels caption srt thumbnail carousel title description', s: 11,
   a: `“${c.P} YouTube FINAL.mp4”, its title, description + timestamps and captions .srt files, “${c.P} Thumbnail YouTube.png”, each “${c.P} Reel N FINAL – ….mp4” with its caption.txt, the 7 “${c.P} Instagram carousel N – ….png” images and the full transcript.`},
- {q: 'What is a .srt file?', k: 'srt captions subtitles file what is youtube cc closed upload studio', s: 13,
+ {q: 'What is a .srt file?', k: 'srt captions subtitles file what is youtube cc closed upload studio', s: 14,
   a: `It's YouTube's subtitle file: the words with their timings. Upload it in YouTube Studio under Subtitles so viewers can turn captions on.`},
  {q: 'How many reels does it make?', k: 'how many reels number count', s: null,
   a: `Usually 4 to 6, chosen with the chatbot in PROMPT 2. The Zuroski episode has 5.`},
  {q: 'Are the captions added automatically?', k: 'captions subtitles reels automatic burned in words on screen', s: null,
   a: `Yes. Every reel gets word-for-word captions on screen automatically, from the timed transcript.`},
- {q: 'How do I post it?', k: 'post publish upload youtube instagram share where how', s: 13,
-  a: `YouTube: upload the FINAL video, paste the title and description files, add the captions .srt and the thumbnail. Instagram: each reel with its caption.txt, and the 7 carousel images together as one post. Then copy everything to the team Drive (Edited footage → ${c.P}).`},
- {q: 'How do I post the carousel?', k: 'carousel instagram slides post 7 images order', s: 13,
+ {q: 'How do I post it?', k: 'post publish upload youtube instagram share where how', s: 14,
+  a: `YouTube: upload the FINAL video, paste the title and description files, add the captions .srt and the thumbnail. Instagram: each reel with its caption.txt, and the 7 carousel images together as one post. Before posting, upload everything to the team Drive (step 14).`},
+ {q: 'Where do the finished files go in the team Drive?', k: 'team drive upload folder where save finished edited footage reels carousel quote posts media exec put', s: 13,
+  a: `In Office Hours: Unplugged EXEC TEAM → Media: the YouTube video, its text files and the thumbnail go in Videos & Audio → Edited footage → ${c.P} (make that folder if it isn’t there). Reels go in Instagram → Reels, and the 7 carousel images in Instagram → Carousel Quote Posts.`},
+ {q: 'What do I do with the raw footage afterwards?', k: 'raw unedited footage old move afterwards after done archive tidy clean', s: 13,
+  a: `Once everything is uploaded, go to Videos & Audio → Unedited footage and move the “${c.P} … RAW” folder into Old (right-click → Organize → Move). Nothing is deleted.`},
+ {q: 'How do I post the carousel?', k: 'carousel instagram slides post 7 images order', s: 14,
   a: `In Instagram, create a new post and select all 7 “${c.P} Instagram carousel” images at once, in order (1 is the cover, 7 says watch on YouTube).`},
 
  // --- problems
