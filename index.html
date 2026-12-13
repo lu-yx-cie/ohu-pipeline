@@ -246,6 +246,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes contIn{from{opacity:0;transform:translate(-50%,.5em)}to{opacity:1;transform:translateX(-50%)}}
 .cont:hover{background:#7a0a3e}
 .win .cont{bottom:10%}
+.cback{position:absolute;left:3%;bottom:4%;z-index:45;min-height:2.4em;padding:.4em 1em;border:1px solid rgba(98,0,48,.35);border-radius:999px;background:rgba(255,255,255,.88);color:#620030;font:600 1em "Work Sans",sans-serif;cursor:pointer;animation:cbIn .35s both}
+@keyframes cbIn{from{opacity:0}to{opacity:1}}
+.cback:hover{background:#fff}
+.win .cback{bottom:10%}
 
 /* finished episode */
 .sec{padding-block:clamp(36px,5vw,64px);border-top:1px solid var(--line)}
@@ -835,7 +839,7 @@ function isAuto(act, tg) {
   if (act === 2) return true;
   return !!(act === 1 && tg && tg.matches('.ci,.plus,.copy,.closer'));
 }
-let started = false, atEnd = false;
+let started = false, atEnd = false, holdOnce = false;
 function startTour() { if (started) return; started = true; frame = 0; paint(); }
 function paint() {
   timers.forEach(clearTimeout); timers = [];
@@ -847,7 +851,8 @@ function paint() {
   scr.classList.remove('clicked');
   atEnd = false; $('#next').disabled = true; $('#next').classList.remove('ready');
   $('#next').title = 'Finish this step first (or jump with the numbered steps above)';
-  scr.innerHTML = html + cursorSvg + '<div class="wm">Built by Lucie Huang</div>' + (last ? '' : '<button class="cont" id="cont" hidden>Continue →</button>');
+  scr.innerHTML = html + cursorSvg + '<div class="wm">Built by Lucie Huang</div>' + (last ? '' : '<button class="cont" id="cont" hidden>Continue →</button>') + (frame > 0 ? '<button class="cback" id="cback" title="Back one mini-step">← Back</button>' : '');
+  if (frame > 0) $('#cback').onclick = () => { frame--; holdOnce = true; paint(); };
   const c = $('#cur'); c.style.transition = 'none'; c.style.left = cpos[0] + '%'; c.style.top = cpos[1] + '%'; void c.offsetWidth; c.style.transition = '';
   const tg = scr.querySelector('.tgt'), src = scr.querySelector('.src');
   const ty = [...scr.querySelectorAll('[data-type]')]; ty.forEach((e) => { e.dataset.full = e.textContent; e.textContent = ''; });
@@ -874,6 +879,7 @@ function paint() {
   if (!typeFirst && (tg || src)) typeAll();
   if (!act) { later(t, reveal); t += 300; }
   $('#frames').innerHTML = fs.length > 1 ? fs.map((_, k) => `<i class="${k <= frame ? 'on' : ''}"></i>`).join('') : '';
+  holdOnce = false;
   if (last) later(t + 300, () => {
     atEnd = true; const n = $('#next'); n.disabled = false; n.title = ''; n.classList.add('ready');
     const h = document.createElement('div'); h.className = 'nexthint';
@@ -881,7 +887,7 @@ function paint() {
     scr.appendChild(h);
   });
   if (!last) {
-    const auto = isAuto(act, tg);
+    const auto = isAuto(act, tg) && !holdOnce;
     later(t + (auto ? 1100 : 500), () => {
       if (auto) { frame++; paint(); return; }
       const b = $('#cont'); if (b) { b.hidden = false; b.onclick = () => { frame++; paint(); }; }
