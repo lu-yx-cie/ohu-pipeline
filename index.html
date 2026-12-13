@@ -123,8 +123,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.quiet{border-color:var(--line);color:var(--soft);min-height:40px;padding:6px 16px}
 .pnav{display:flex;gap:10px}.pnav .btn.solid{flex:1}
 .frames{display:flex;gap:5px;align-items:center}
-.frames i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.frames i{width:9px;height:9px;border-radius:50%;background:var(--line)}
 .frames i.on{background:var(--maroon)}
+.frames button{border:0;background:none;padding:6px 3px;cursor:pointer;display:grid;place-items:center}
+.frames button:hover i{transform:scale(1.5)}
+.frames button.now i{transform:scale(1.4)}
+.frames i{transition:transform .15s}
+.frames button.on i{background:var(--maroon)}
+.frames{gap:0}
 .box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff;font-size:15px;line-height:1.5}
 .box h3{font-size:21px;margin-bottom:6px}
 .box ol,.box ul{margin:0;padding-left:1.2em}.box li{margin:.3em 0}
@@ -366,6 +372,7 @@ body{background:var(--bg)}
 .btn.solid{background:var(--maroon);border-color:var(--maroon);color:#fff}
 .btn.quiet{border-color:var(--line);color:var(--soft)}
 .frames i.on{background:var(--lilac)}
+.frames button.on i{background:var(--lilac)}
 .tag.you{color:#f6cfe0;border-color:#7a2f52;background:rgba(98,0,48,.45)}
 .tag.pc{color:#bfdcf5;border-color:#2f5f8a;background:rgba(47,95,138,.22)}
 .tag.ai{color:#ddcbf7;border-color:#6a4b98;background:rgba(118,82,182,.25)}
@@ -475,7 +482,7 @@ body{background:var(--bg)}
     <div class="view">
       <nav class="toc" id="toc" aria-label="All steps (click any step to jump to it)"></nav>
       <div class="laptop mac" id="lap"><div class="screen" id="scr" role="img" aria-label="Simulated computer screen showing this step"></div></div>
-      <div class="ctrl"><span class="frames" id="frames" aria-hidden="true"></span><button class="btn quiet" id="again">↻ Watch again</button></div>
+      <div class="ctrl"><span class="frames" id="frames" aria-label="Mini-steps (click a dot to jump)"></span><button class="btn quiet" id="again">↻ Watch again</button></div>
     </div>
     <aside class="panel">
       <div class="where" id="where"></div>
@@ -878,7 +885,7 @@ function paint() {
   }
   if (!typeFirst && (tg || src)) typeAll();
   if (!act) { later(t, reveal); t += 300; }
-  $('#frames').innerHTML = fs.length > 1 ? fs.map((_, k) => `<i class="${k <= frame ? 'on' : ''}"></i>`).join('') : '';
+  $('#frames').innerHTML = fs.length > 1 ? fs.map((_, k) => `<button type="button" data-f="${k}" class="${k <= frame ? 'on' : ''}${k === frame ? ' now' : ''}" aria-label="Mini-step ${k + 1} of ${fs.length}"><i></i></button>`).join('') : '';
   holdOnce = false;
   if (last) later(t + 300, () => {
     atEnd = true; const n = $('#next'); n.disabled = false; n.title = ''; n.classList.add('ready');
@@ -922,6 +929,7 @@ function show(i, scroll, keepToc) {
 $('#toc').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) { started = true; show(+b.dataset.i); } });
 $('#next').addEventListener('click', () => { if (!started) { startTour(); return; } if (!atEnd) return; if (cur === S.length - 1) $('#finished').scrollIntoView({behavior: 'smooth'}); else show(cur + 1, true); });
 $('#back').addEventListener('click', () => { started = true; show(cur - 1, true); });
+$('#frames').addEventListener('click', (e) => { const d = e.target.closest('button[data-f]'); if (!d || !started) return; frame = +d.dataset.f; holdOnce = true; paint(); });
 $('#again').addEventListener('click', () => { started = true; frame = 0; paint(); });
 document.addEventListener('keydown', (e) => { if (e.target.closest('input,textarea')) return; if (e.key === 'ArrowRight' && cur < S.length - 1 && atEnd) show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
 function setOS(o) {
