@@ -12,8 +12,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lu-yx-cie.github.io/ohu-pipeline/">
-<meta name="twitter:image" content="https://lu-yx-cie.github.io/ohu-pipeline/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lu-yx-cie.github.io/ohu-pipeline/og.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
 
 <meta name="claude:search" content="A friendly step-by-step tutorial for the Office Hours: Unplugged editing pipeline. It opens on a simulated Mac or Windows computer: choose your computer, then click Next through 14 steps, from downloading the zip and seeing what is inside it, to installing the five free programs (Node.js, ffmpeg, whisper.cpp, Python with numpy, HyperFrames), the menu, the three chatbot prompts, making and posting. Each step says who does the work (you, the computer or the AI chatbot) and which program runs behind the scenes. Links to the real finished Zuroski YouTube video, thumbnail, reels and carousel on Google Drive, plus a question helper. Built by Lucie Huang.">
@@ -109,7 +109,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .win .screen::before{content:"";position:absolute;inset:auto 0 0;height:7%;background:rgba(20,24,40,.82)}
 .wm{position:absolute;right:2.5%;bottom:9%;font:600 1.15em "Work Sans",sans-serif;color:rgba(255,255,255,.6);pointer-events:none;z-index:30}
 .mac .wm{bottom:2.5%}
-.ctrl{display:flex;gap:12px;align-items:center}
+.ctrl{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.nexthint{position:absolute;right:2.5%;top:84%;z-index:46;display:flex;align-items:center;gap:.5em;padding:.6em 1em .6em 1.2em;border-radius:999px;background:#620030;color:#fff;font:600 1.15em "Work Sans",sans-serif;box-shadow:0 .6em 1.4em -.5em rgba(26,7,16,.6);animation:hintIn .4s both;pointer-events:none}
+.nexthint .ar{display:inline-block;animation:nudge 1s ease-in-out infinite}
+@keyframes hintIn{from{opacity:0;transform:translate(-12px,-50%)}to{opacity:1;transform:translate(0,-50%)}}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(.35em)}}
+#next.ready{animation:pulseN 1.6s ease-in-out infinite}
+@keyframes pulseN{0%,100%{box-shadow:0 0 0 0 rgba(203,167,232,.0)}50%{box-shadow:0 0 0 6px rgba(203,167,232,.45)}}
+.toc{padding-bottom:6px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:999px;border:1.5px solid var(--maroon);background:#fff;color:var(--maroon);font:600 15px "Work Sans",sans-serif;text-decoration:none}
 .btn:disabled{opacity:.35;cursor:default}
 .btn.solid{background:var(--maroon);color:#fff}
@@ -462,9 +469,9 @@ body{background:var(--bg)}
 <section class="wrap tut" id="tutorial">
   <div class="stage">
     <div class="view">
+      <nav class="toc" id="toc" aria-label="All steps (click any step to jump to it)"></nav>
       <div class="laptop mac" id="lap"><div class="screen" id="scr" role="img" aria-label="Simulated computer screen showing this step"></div></div>
-      <div class="ctrl"><button class="btn quiet" id="again">↻ Watch again</button><span class="frames" id="frames" aria-hidden="true"></span></div>
-      <nav class="toc" id="toc" aria-label="All steps"></nav>
+      <div class="ctrl"><span class="frames" id="frames" aria-hidden="true"></span><button class="btn quiet" id="again">↻ Watch again</button></div>
     </div>
     <aside class="panel">
       <div class="where" id="where"></div>
@@ -645,7 +652,7 @@ const inst = (lines) => term(setupTitle(), lines, 3, 10, 52, 78);
 const drive = (zipCls) => win('Google Drive · Office Hours Unplugged', 6, 10, 70, 72, '<div class="path">Shared folder → Zuroski</div>' + [row('t', '1 - To Try START HERE (read first)'), row('z', '2 - To Try OHU-Pipeline (download this and unzip into your Documents).zip', zipCls), row('t', '3 - PROMPT 1 — Start an episode'), row('t', '3 - PROMPT 2 — Plan the edit'), row('t', '3 - PROMPT 3 — Review and fix'), row('v', 'Zuroski YouTube FINAL.mp4')].join(''));
 const DLCTX = ['Open with', '*Download', 'Rename', '-', 'Share'];
 const EP_OLD = '{<br>  "guest": {<br>    "name": "",<br>    "pronouns": "",<br>    "topic": ""<br>  },<br>  "reels": [] …';
-const EP_NEW = () => `{<br>  "guest": {<br>    "name": "${isZ() ? 'Dr. Eugenia Zuroski' : 'Dr. … ' + P()}",<br>    "pronouns": "${isZ() ? 'they/them' : '…'}",<br>    "topic": "${isZ() ? 'Literature' : '…'}"<br>  },<br>  "reels": [] …`;
+const EP_NEW = () => `{<br>  "guest": {<br>    "name": "${isZ() ? 'Dr. Eugenia Zuroski' : 'Dr. … ' + P()}",<br>    "pronouns": "${isZ() ? 'she/they' : '…'}",<br>    "topic": "${isZ() ? 'Literature' : '…'}"<br>  },<br>  "reels": [] …`;
 const editor = (body, cls = '', title = '') => win(`episode.json — ${EDIT()}${title}`, 18, 12, 62, 74, `<div class="code ed ${cls}">${body}</div>`);
 const copyBlock = (t) => `<div class="code"><span class="copy tgt">Copy</span>${t}</div>`;
 const pasteFlow = () => [
@@ -740,7 +747,7 @@ const S = [
   todo: () => `<ol><li>In your chatbot, attach <b>episode.json</b> (episodes → ${PL()}) and <b>Guest photo.jpg</b>.</li><li>Paste PROMPT 1 and change its first line to <b>${P()}</b>.</li><li>Answer its questions (full name, title, pronouns…).</li><li>At the end it writes a <b>new, filled-in episode.json</b> in a grey box. Click its copy button.</li><li>Open Documents → “OHU-Pipeline” → “episodes” → “${PL()}” → <b>“episode.json”</b> in ${EDIT()}. Press ${K()} + A, then ${K()} + V to paste, then ${K()} + S to save. Same file, same place; only what’s inside changes.</li></ol>`,
   links: [['Open PROMPT 1', D.p1]],
   frames: () => {
-   const att = chip('episode.json') + chip('Guest photo.jpg'), first = `The professor’s last name is: ${prof}…`, ans = isZ() ? 'Dr. Eugenia Zuroski, they/them, Literature' : '(their full name), (pronouns), (their field)';
+   const att = chip('episode.json') + chip('Guest photo.jpg'), first = `The professor’s last name is: ${prof}…`, ans = isZ() ? 'Dr. Eugenia Zuroski, she/they, Literature' : '(their full name), (pronouns), (their field)';
    return [
     [0, 0, 1, chat([], 40, 9, 56, 78, {t: 'plus', inp: chip('episode.json', 'after') + chip('Guest photo.jpg', 'after')})],
     [0, 0, 1, chat([], 40, 9, 56, 78, {t: 'send', inp: att + ' ' + typed(first, '')})],
@@ -828,16 +835,18 @@ function isAuto(act, tg) {
   if (act === 2) return true;
   return !!(act === 1 && tg && tg.matches('.ci,.plus,.copy,.closer'));
 }
-let started = false;
+let started = false, atEnd = false;
 function startTour() { if (started) return; started = true; frame = 0; paint(); }
 function paint() {
   timers.forEach(clearTimeout); timers = [];
   const fs = S[cur].frames(), [fx, fy, act, html] = fs[frame], last = frame === fs.length - 1;
   if (!started) {
     scr.innerHTML = html + '<div class="wm">Built by Lucie Huang</div><div class="startov"><button class="playbig" id="playbig" aria-label="Start the tutorial"><span class="pb"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span><span>Start the tutorial</span><small>Choose Mac or Windows first</small></button></div>';
-    $('#playbig').addEventListener('click', startTour); $('#frames').innerHTML = ''; return;
+    $('#playbig').addEventListener('click', startTour); $('#frames').innerHTML = ''; $('#next').disabled = false; return;
   }
   scr.classList.remove('clicked');
+  atEnd = false; $('#next').disabled = true; $('#next').classList.remove('ready');
+  $('#next').title = 'Finish this step first (or jump with the numbered steps above)';
   scr.innerHTML = html + cursorSvg + '<div class="wm">Built by Lucie Huang</div>' + (last ? '' : '<button class="cont" id="cont" hidden>Continue →</button>');
   const c = $('#cur'); c.style.transition = 'none'; c.style.left = cpos[0] + '%'; c.style.top = cpos[1] + '%'; void c.offsetWidth; c.style.transition = '';
   const tg = scr.querySelector('.tgt'), src = scr.querySelector('.src');
@@ -865,6 +874,12 @@ function paint() {
   if (!typeFirst && (tg || src)) typeAll();
   if (!act) { later(t, reveal); t += 300; }
   $('#frames').innerHTML = fs.length > 1 ? fs.map((_, k) => `<i class="${k <= frame ? 'on' : ''}"></i>`).join('') : '';
+  if (last) later(t + 300, () => {
+    atEnd = true; const n = $('#next'); n.disabled = false; n.title = ''; n.classList.add('ready');
+    const h = document.createElement('div'); h.className = 'nexthint';
+    h.innerHTML = cur === S.length - 1 ? 'All done! See the finished files <span class="ar">→</span>' : 'Step done · click <b>&nbsp;Next step&nbsp;</b> <span class="ar">→</span>';
+    scr.appendChild(h);
+  });
   if (!last) {
     const auto = isAuto(act, tg);
     later(t + (auto ? 1100 : 500), () => {
@@ -899,10 +914,10 @@ function show(i, scroll, keepToc) {
   paint();
 }
 $('#toc').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) { started = true; show(+b.dataset.i); } });
-$('#next').addEventListener('click', () => { if (!started) { startTour(); return; } if (cur === S.length - 1) $('#finished').scrollIntoView({behavior: 'smooth'}); else show(cur + 1, true); });
+$('#next').addEventListener('click', () => { if (!started) { startTour(); return; } if (!atEnd) return; if (cur === S.length - 1) $('#finished').scrollIntoView({behavior: 'smooth'}); else show(cur + 1, true); });
 $('#back').addEventListener('click', () => { started = true; show(cur - 1, true); });
 $('#again').addEventListener('click', () => { started = true; frame = 0; paint(); });
-document.addEventListener('keydown', (e) => { if (e.target.closest('input,textarea')) return; if (e.key === 'ArrowRight' && cur < S.length - 1) show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
+document.addEventListener('keydown', (e) => { if (e.target.closest('input,textarea')) return; if (e.key === 'ArrowRight' && cur < S.length - 1 && atEnd) show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
 function setOS(o) {
   os = o; store.set('ohu-os', o);
   $('#lap').className = 'laptop ' + o;
